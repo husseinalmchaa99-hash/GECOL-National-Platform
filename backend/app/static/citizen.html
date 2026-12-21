@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092b49"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GECOL"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/lab-assets/gecol-logo-transparent.png"><title>GECOL | بوابة المواطن التجريبية</title>
+<style>
+:root{--navy:#092b49;--blue:#1269a5;--cyan:#68d4e6;--bg:#f3f7fb;--ink:#17334b;--muted:#657b8e;--line:#dce6ef;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#08213a,#124b72);color:white;padding:24px max(18px,calc((100vw - 1050px)/2));}
+.brand{display:flex;align-items:center;gap:13px}.brand img{width:62px;height:62px;object-fit:contain;border-radius:50%}.brand b{font-size:22px;letter-spacing:1px}.brand small{display:block;color:#c5e5f1;margin-top:4px}
+main{max-width:1050px;margin:22px auto;padding:0 16px}.notice{padding:12px 14px;background:#e8f5fb;border:1px solid #c7e5f2;border-radius:14px;color:#23516b;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px #183d5810}
+h2{font-size:18px;margin:0 0 14px}.field{margin:10px 0}label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #ccd9e4;border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:92px;resize:vertical}
+button{border:0;border-radius:11px;background:var(--blue);color:#fff;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px 0}button.alt{background:#e9f1f7;color:#1b4b6d}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.status{padding:11px;border-radius:11px;background:#f2f6f9;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.muted{color:var(--muted);font-size:13px}.tag{display:inline-block;background:#eaf4fa;color:#15527a;border-radius:20px;padding:4px 9px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px}
+</style></head><body>
+<header><div class="brand"><img src="/lab-assets/gecol-logo-transparent.png" alt="شعار الشركة"><div><b>GECOL SMART</b><small>بوابة المواطن · الشركة العامة للكهرباء — ليبيا</small></div></div></header>
+<main>
+<div class="notice"><b>بيئة اختبار مستقلة.</b> لا يوجد اتصال بعدادات فعلية أو إرسال SMS حقيقي أو دفع إلكتروني. استخدم رقمًا تجريبيًا فقط. رمز التطوير يظهر فقط إذا فُعّل على الخادم.</div>
+<div class="grid">
+<section class="card"><h2>1 · التحقق وربط العداد</h2>
+<div class="field"><label>رقم الهاتف</label><input id="phone" placeholder="+2189XXXXXXXX" autocomplete="tel"></div>
+<div class="row"><button onclick="startOtp()">طلب رمز تحقق تجريبي</button><button class="alt" onclick="verifyOtp()">تأكيد الرمز</button></div>
+<div class="field"><label>رمز التحقق</label><input id="otp" inputmode="numeric" maxlength="8" placeholder="رمز التحقق"></div>
+<div class="field"><label>الرقم التسلسلي للعداد</label><input id="meter" placeholder="مثال: LY-1001"></div>
+<button onclick="linkMeter()">ربط العداد بالحساب</button><button class="alt" onclick="logoutCitizen()">إنهاء الجلسة</button>
+<div id="authState" class="status">ابدأ بإدخال رقم الهاتف.</div>
+</section>
+<section class="card"><h2>2 · تقديم بلاغ ذكي</h2>
+<div class="field"><label>المنطقة</label><select id="region"><option>طرابلس - حي الأندلس</option><option>جنزور</option><option>تاجوراء</option><option>بنغازي</option><option>مصراتة</option><option>منطقة أخرى</option></select></div>
+<div class="field"><label>وصف المشكلة</label><textarea id="desc" placeholder="اشرح المشكلة ومتى بدأت..."></textarea></div>
+<div class="field"><label>صورة المشكلة (اختياري، JPEG/PNG/WebP حتى 8MB)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<button onclick="sendReport()">إرسال للمراجعة</button>
+<div id="reportState" class="status">البلاغات لا تُحال لفرق الصيانة إلا بعد مراجعة واعتماد موظف مختص.</div>
+<div id="decisionActions" class="status" style="display:none"><b>هل يعكس التصنيف المقترح وصف المشكلة؟</b><div class="row"><button onclick="decide('confirm')">نعم، صحيح</button><button class="alt" onclick="decide('correct')">أحتاج تصحيحه</button><button class="alt" onclick="decide('unsure')">غير متأكد</button></div></div>
+</section>
+<section class="card"><h2>عداداتي المرتبطة</h2><button class="alt" onclick="loadMeters()">تحديث القائمة</button><div id="meters" class="muted">يتطلب التحقق من الهاتف.</div></section>
+<section class="card"><h2>استهلاكي · بيانات تجريبية</h2><p class="muted">لا توجد قراءة حية. القيم التالية أمثلة ثابتة لا تمثل استهلاك منزلك.</p><button class="alt" onclick="loadConsumption()">عرض ملخص أسبوعي تجريبي</button><div id="consumption" class="status">اربط عدادًا تجريبيًا لعرض البيانات.</div></section>
+<section class="card"><h2>تنبيهات المنطقة · داخل التطبيق فقط</h2><button class="alt" onclick="loadNotices()">تحديث التنبيهات</button><div id="notices" class="muted">لا توجد تنبيهات محملة.</div><small class="muted">تظهر الإعلانات التي ينشئها مركز التحكم في قاعدة العرض. لا يوجد إرسال Push أو تنبيه انقطاع حي.</small></section>
+<section class="card"><h2>المساعد الذكي العربي</h2><p class="muted">يتطلب إعداد مزود AI على الخادم؛ عند غيابه سيظهر بوضوح أنه غير مفعّل. لا يقدم موعد عودة التيار أو قراءة غير موثقة.</p><div class="field"><label>سؤالك</label><textarea id="assistantMessage" placeholder="اكتب سؤالك بالعربية أو باللهجة الليبية"></textarea></div><button onclick="askAssistant()">إرسال للمساعد</button><div id="assistantAnswer" class="status">المساعد غير متصل حتى يضبط مشغل النظام مزودًا على الخادم.</div></section>
+<section class="card"><h2>متابعة بلاغاتي</h2><button class="alt" onclick="loadReports()">تحديث البلاغات</button><div id="reports" class="muted">سجّل الدخول برقم الهاتف الموثق لعرض البلاغات.</div></section>
+</div></main><footer>GECOL · مختبر التطوير المستقل · البيانات التشغيلية الحقيقية غير متصلة</footer>
+<script>
+const $=id=>document.getElementById(id);let sessionToken=sessionStorage.getItem('gecolCitizenSession')||'',verified=!!sessionToken,linked=false,lastReport=null;
+if(verified){$('phone').value=sessionStorage.getItem('gecolCitizenPhone')||'';$('authState').textContent='جلسة موثقة مؤقتة على هذا التبويب. تنتهي خلال 12 ساعة.'}
+async function api(path,opts={}){opts.headers=opts.headers||{};if(sessionToken)opts.headers.Authorization='Bearer '+sessionToken;let r=await fetch(path,opts);let j=await r.json().catch(()=>({detail:'استجابة غير مفهومة'}));if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:(j.detail?.message||j.message||('HTTP '+r.status)));return j}
+function form(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}}
+function show(id,msg){$(id).textContent=msg}
+async function startOtp(){try{let j=await api('/citizens/phone/start-verification',form({phone:$('phone').value.trim()}));show('authState',j.message+'\nالحالة: '+j.status+(j.development_code?'\nرمز التطوير: '+j.development_code:''))}catch(e){show('authState',e.message)}}
+async function verifyOtp(){try{let j=await api('/citizens/phone/verify',form({phone:$('phone').value.trim(),code:$('otp').value.trim()}));sessionToken=j.session_token;sessionStorage.setItem('gecolCitizenSession',sessionToken);sessionStorage.setItem('gecolCitizenPhone',$('phone').value.trim());verified=true;show('authState','تم التحقق من الهاتف. أُنشئت جلسة مؤقتة لهذا التبويب (12 ساعة).');await loadMeters();await loadReports()}catch(e){show('authState',e.message)}}
+async function loadConsumption(){try{if(!verified)throw Error('تحقق من رقم الهاتف أولًا');let serial=$('meter').value.trim();if(!serial)throw Error('أدخل رقم عداد مرتبطًا');let j=await api('/citizens/'+encodeURIComponent($('phone').value.trim())+'/consumption?meter_serial='+encodeURIComponent(serial));let max=Math.max(...j.readings.map(x=>x.kwh));$('consumption').innerHTML='<b>بيانات تجريبية · '+esc(j.period)+'</b><div style="display:flex;align-items:end;gap:6px;height:100px;margin:14px 0">'+j.readings.map(x=>'<div title="'+esc(x.day)+': '+x.kwh+' kWh" style="flex:1;background:#1269a5;border-radius:6px 6px 0 0;height:'+Math.max(8,x.kwh/max*88)+'%"></div>').join('')+'</div><div>الإجمالي التجريبي: '+j.total_kwh+' kWh · المتوسط: '+j.average_daily_kwh+' kWh/يوم</div><small>'+esc(j.notice)+'</small>'}catch(e){show('consumption',e.message)}}
+async function askAssistant(){try{let message=$('assistantMessage').value.trim();if(!message)throw Error('اكتب سؤالك أولًا');let j=await api('/assistant/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,dialect:'libyan',region:$('region').value})});show('assistantAnswer',j.answer+'\n\n'+j.notice)}catch(e){show('assistantAnswer',e.message)}}
+async function loadNotices(){try{let j=await api('/citizens/notices?region='+encodeURIComponent($('region').value));$('notices').innerHTML=j.notices.map(n=>'<div class="item"><b>'+esc(n.title)+'</b><div>'+esc(n.message)+'</div><small>'+esc(n.kind)+' · '+esc(n.created_at)+' · تجريبي</small></div>').join('')||'لا توجد تنبيهات مسجلة لهذه المنطقة.'}catch(e){show('notices',e.message)}}
+async function logoutCitizen(){try{if(sessionToken)await api('/citizens/session/revoke',{method:'POST'});sessionToken='';verified=false;sessionStorage.removeItem('gecolCitizenSession');sessionStorage.removeItem('gecolCitizenPhone');show('authState','تم إنهاء الجلسة. تحقق من الهاتف مجددًا للدخول.')}catch(e){show('authState',e.message)}}
+async function linkMeter(){try{if(!verified)throw Error('تحقق من الهاتف أولًا');let j=await api('/citizens/meters/link',form({phone:$('phone').value.trim(),meter_serial:$('meter').value.trim()}));linked=true;show('authState','تم ربط العداد: '+j.meter_serial+'\nتنبيه: بيانات القراءة والرصيد الحقيقية غير متصلة.');await loadMeters()}catch(e){show('authState',e.message)}}
+async function loadMeters(){try{let j=await api('/citizens/'+encodeURIComponent($('phone').value.trim())+'/meters');$('meters').innerHTML=j.meters.map(x=>'<div class="item"><b>'+esc(x.meter_serial)+'</b><div class="muted">تاريخ الربط: '+esc(x.linked_at)+'</div></div>').join('')||'لا توجد عدادات مرتبطة.'}catch(e){show('meters',e.message)}}
+async function loadReports(){try{let j=await api('/citizens/'+encodeURIComponent($('phone').value.trim())+'/reports');$('reports').innerHTML=j.reports.map(x=>'<div class="item"><b>'+esc(x.id.slice(0,8))+' · '+esc(x.region)+'</b><div>'+esc(x.description)+'</div><span class="tag">'+esc(x.review_status)+'</span><div class="muted">'+esc(x.reviewer_note||'لا توجد ملاحظات بعد')+'</div></div>').join('')||'لا توجد بلاغات.'}catch(e){show('reports',e.message)}}
+async function sendReport(){try{if(!verified)throw Error('تحقق من الهاتف أولًا');if(!$('meter').value.trim())throw Error('أدخل رقم العداد المرتبط');if(!$('desc').value.trim())throw Error('اكتب وصف المشكلة');let fd=new FormData();fd.append('phone',$('phone').value.trim());fd.append('meter_serial',$('meter').value.trim());fd.append('region',$('region').value);fd.append('description',$('desc').value.trim());if($('photo').files[0])fd.append('photo',$('photo').files[0]);let j=await api('/reports/intake',{method:'POST',body:fd});lastReport=j.report_id;show('reportState','تم استلام البلاغ للمراجعة.\nرقم البلاغ: '+j.report_id+'\nحالة تحليل الصورة: '+j.ai_analysis.status+'\n'+(j.ai_analysis.summary||'لا يوجد تحليل آلي')+'\n'+j.message);$('decisionActions').style.display='block';await loadReports()}catch(e){show('reportState',e.message)}}
+async function decide(decision){try{if(!lastReport)throw Error('لا يوجد بلاغ حديث');await api('/reports/intake/'+lastReport+'/citizen-decision',form({decision}));show('reportState','تم حفظ تأكيدك. البلاغ ما زال بانتظار مراجعة موظف الشركة.');$('decisionActions').style.display='none';await loadReports()}catch(e){show('reportState',e.message)}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+loadNotices();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>

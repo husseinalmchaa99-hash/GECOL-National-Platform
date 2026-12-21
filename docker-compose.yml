@@ -1,0 +1,26 @@
+services:
+  gecol:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      GECOL_DB: /data/gecol.sqlite3
+      GECOL_AUTH_ENABLED: ${GECOL_AUTH_ENABLED:-false}
+      GECOL_EXPOSE_DEV_OTP: ${GECOL_EXPOSE_DEV_OTP:-true}
+      GECOL_OTP_PEPPER: ${GECOL_OTP_PEPPER:-}
+      GECOL_ADMIN_TOKEN: ${GECOL_ADMIN_TOKEN:-}
+      GECOL_DISPATCHER_TOKEN: ${GECOL_DISPATCHER_TOKEN:-}
+      GECOL_CREW_TOKEN: ${GECOL_CREW_TOKEN:-}
+      GECOL_CITIZEN_TOKEN: ${GECOL_CITIZEN_TOKEN:-}
+      GECOL_AI_API_KEY: ${GECOL_AI_API_KEY:-}
+      GECOL_AI_BASE_URL: ${GECOL_AI_BASE_URL:-https://api.openai.com/v1}
+      GECOL_AI_MODEL: ${GECOL_AI_MODEL:-gpt-4.1-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GECOL_VISION_MODEL: ${GECOL_VISION_MODEL:-gpt-4.1-mini}
+    volumes:
+      - gecol_data:/data
+    restart: unless-stopped
+volumes:
+  gecol_data:

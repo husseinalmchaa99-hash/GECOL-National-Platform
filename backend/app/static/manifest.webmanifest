@@ -1,0 +1,14 @@
+{
+  "name": "GECOL · بوابة المواطن",
+  "short_name": "GECOL",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/citizen",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f7fb",
+  "theme_color": "#092b49",
+  "icons": [
+    { "src": "/lab-assets/gecol-logo-transparent.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
