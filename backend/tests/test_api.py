@@ -242,3 +242,11 @@ def test_console_can_list_crews():
         created=client.post('/crews',json={'name':'Portal Crew','region':'Portal-Test'})
         assert created.status_code==200
         assert any(x['name']=='Portal Crew' for x in client.get('/crews').json())
+
+def test_archive_download_is_a_real_zip():
+    with TestClient(m.app) as client:
+        response=client.get('/download/GECOL-National-Platform-Final.zip')
+        assert response.status_code==200
+        assert response.headers['content-type']=='application/zip'
+        assert 'attachment' in response.headers['content-disposition']
+        assert response.content.startswith(b'PK')

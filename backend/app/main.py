@@ -567,6 +567,14 @@ def admin_console():
     from fastapi.responses import FileResponse
     return FileResponse(str(Path(__file__).resolve().parent / 'static' / 'console.html'))
 
+@app.get('/download/GECOL-National-Platform-Final.zip')
+def download_project_archive():
+    from fastapi.responses import FileResponse
+    archive = Path(__file__).resolve().parents[2] / 'GECOL-National-Platform-Final.zip'
+    if not archive.is_file():
+        raise HTTPException(404, 'Project archive is unavailable')
+    return FileResponse(archive, media_type='application/zip', filename=archive.name)
+
 @app.get('/crews')
 def list_crews(actor=Depends(require_roles('admin','dispatcher'))):
     c=db(); rows=c.execute('SELECT id,name,region,status FROM crews ORDER BY region,name').fetchall(); c.close()
